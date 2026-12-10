@@ -131,6 +131,20 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
   <h2>Definições</h2>
   <p class="nota">Para quem ajuda a configurar. A pessoa não precisa de mexer aqui.</p>
 
+  <h3>Quem fala</h3>
+  <label for="cGen">A pessoa é</label>
+  <select id="cGen"><option value="m">Homem (Obrigado, cansado…)</option><option value="f">Mulher (Obrigada, cansada…)</option></select>
+
+  <h3>Voz de teste (do telemóvel)</h3>
+  <label for="cTVoz">Voz</label>
+  <select id="cTVoz"></select>
+  <label for="cTom">Tom: <span id="cTomV"></span></label>
+  <input id="cTom" type="range" min="0.5" max="1.5" step="0.05">
+  <label for="cVel">Velocidade: <span id="cVelV"></span></label>
+  <input id="cVel" type="range" min="0.6" max="1.4" step="0.05">
+  <p class="nota">Se só aparecer uma voz, muda-a nas definições do Android: Saída de texto para voz → Google → Português (Portugal). Baixar o tom torna a voz mais grave.</p>
+  <div class="row"><button type="button" id="cTestar2">Ouvir</button></div>
+
   <h3>Voz (ElevenLabs)</h3>
   <label for="cKey">Chave da API</label>
   <input id="cKey" type="password" autocomplete="off" placeholder="sk_...">
@@ -176,17 +190,20 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 const $=s=>document.querySelector(s);
 const CATS=['Essencial','Como estou','Conversa','Pessoas'];
 const BASE=[
- ['Essencial','Sim.'],['Essencial','Não.'],['Essencial','Espera um bocadinho, por favor.'],['Essencial','Obrigada.'],['Essencial','Não percebi. Podes repetir?'],['Essencial','Preciso de ajuda.'],['Essencial','Já te digo uma coisa, espera.'],['Essencial','Está tudo bem.'],
- ['Como estou','Tenho dores.'],['Como estou','Estou cansada.'],['Como estou','Tenho sede.'],['Como estou','Tenho fome.'],['Como estou','Tenho frio.'],['Como estou','Tenho calor.'],['Como estou','Preciso de ir à casa de banho.'],['Como estou','Quero descansar um pouco.'],
+ ['Essencial','Sim.'],['Essencial','Não.'],['Essencial','Espera um bocadinho, por favor.'],['Essencial','Obrigad{o|a}.'],['Essencial','Não percebi. Podes repetir?'],['Essencial','Preciso de ajuda.'],['Essencial','Já te digo uma coisa, espera.'],['Essencial','Está tudo bem.'],
+ ['Como estou','Tenho dores.'],['Como estou','Estou cansad{o|a}.'],['Como estou','Tenho sede.'],['Como estou','Tenho fome.'],['Como estou','Tenho frio.'],['Como estou','Tenho calor.'],['Como estou','Preciso de ir à casa de banho.'],['Como estou','Quero descansar um pouco.'],
  ['Conversa','Olá!'],['Conversa','Como estás?'],['Conversa','Conta-me mais.'],['Conversa','Que bom!'],['Conversa','Estou contente por estares aqui.'],['Conversa','Gosto muito de ti.'],['Conversa','Ahah, que piada.'],['Conversa','Até logo, um beijinho.']
 ];
-const DEF={key:'',voz:'',mod:'eleven_multilingual_v2',stt:'eleven',sttMod:'scribe_v1',auto:false,grande:false};
+const DEF={key:'',voz:'',mod:'eleven_multilingual_v2',stt:'eleven',sttMod:'scribe_v1',auto:false,grande:false,gen:'m',tvoz:'',tom:.85,vel:.9};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid=()=>Math.random().toString(36).slice(2,10);
-const novas=()=>BASE.map(([c,t])=>({id:uid(),cat:c,text:t}));
+const G=(t,g)=>t.replace(/\{(\w*)\|(\w*)\}/g,(_,m,f)=>g==='f'?f:m);
+const novas=()=>BASE.map(([c,t])=>({id:uid(),cat:c,text:G(t,cfg.gen)}));
 let cfg=Object.assign({},DEF,ls.get('amv.cfg.v1',{}));
 let frases=ls.get('amv.frases.v1',null)||novas();
 let hist=ls.get('amv.hist.v1',[]);
+function acertarGenero(){const m={};BASE.forEach(([,t])=>{const n=G(t,cfg.gen);m[G(t,'m')]=n;m[G(t,'f')]=n});frases.forEach(f=>{if(m[f.text])f.text=m[f.text]});hist=hist.map(t=>m[t]||t)}
+acertarGenero();
 let cat='Essencial',editar=false,editId=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const temVoz=()=>!!(cfg.key&&cfg.voz);
@@ -209,7 +226,7 @@ async function gerar(text){
   b=await r.blob();await cPut(k,b);return b;
 }
 function vozTeste(text){
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';const v=speechSynthesis.getVoices().find(v=>/pt[-_]PT/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){msg('Este telemóvel não tem voz de teste.')}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.voiceURI===cfg.tvoz)||vs.find(v=>/pt[-_]PT/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang}u.pitch=+cfg.tom||1;u.rate=+cfg.vel||1;speechSynthesis.speak(u)}catch(e){msg('Este telemóvel não tem voz de teste.')}
 }
 async function dizer(text){
   text=(text||'').trim();if(!text)return;
@@ -291,9 +308,15 @@ $('#escLimpar').onclick=()=>{$('#txt').value='';$('#txt').focus()};
 
 /* ---------- definições ---------- */
 function aplicar(){document.documentElement.classList.toggle('s-g',cfg.grande);const e=$('#estado');e.textContent=temVoz()?'Voz própria':'Voz de teste';e.classList.toggle('ok',temVoz());$('#modoEd').classList.toggle('hide',!editar)}
-$('#gear').onclick=()=>{$('#cKey').value=cfg.key;$('#cVoz').value=cfg.voz;$('#cMod').value=cfg.mod;$('#cStt').value=cfg.stt;$('#cSttMod').value=cfg.sttMod;$('#cAuto').checked=cfg.auto;$('#cGrande').checked=cfg.grande;$('#cEditar').checked=editar;$('#cJson').classList.add('hide');$('#cfg').showModal()};
-function lerCfg(){cfg.key=$('#cKey').value.trim();cfg.voz=$('#cVoz').value.trim();cfg.mod=$('#cMod').value.trim()||DEF.mod;cfg.stt=$('#cStt').value;cfg.sttMod=$('#cSttMod').value.trim()||DEF.sttMod;cfg.auto=$('#cAuto').checked;cfg.grande=$('#cGrande').checked;editar=$('#cEditar').checked}
+function vozesPT(){let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang))}catch(e){}vs.sort((a,b)=>(/PT/i.test(b.lang)-/PT/i.test(a.lang)));
+  $('#cTVoz').innerHTML='<option value="">Automática (português de Portugal)</option>'+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} — ${esc(v.lang)}</option>`).join('');$('#cTVoz').value=cfg.tvoz}
+try{speechSynthesis.onvoiceschanged=vozesPT}catch(e){}
+const rotulos=()=>{$('#cTomV').textContent=(+$('#cTom').value).toFixed(2).replace('.',',');$('#cVelV').textContent=(+$('#cVel').value).toFixed(2).replace('.',',')};
+$('#cTom').oninput=rotulos;$('#cVel').oninput=rotulos;
+$('#gear').onclick=()=>{vozesPT();$('#cGen').value=cfg.gen;$('#cTom').value=cfg.tom;$('#cVel').value=cfg.vel;rotulos();$('#cKey').value=cfg.key;$('#cVoz').value=cfg.voz;$('#cMod').value=cfg.mod;$('#cStt').value=cfg.stt;$('#cSttMod').value=cfg.sttMod;$('#cAuto').checked=cfg.auto;$('#cGrande').checked=cfg.grande;$('#cEditar').checked=editar;$('#cJson').classList.add('hide');$('#cfg').showModal()};
+function lerCfg(){cfg.key=$('#cKey').value.trim();cfg.voz=$('#cVoz').value.trim();cfg.mod=$('#cMod').value.trim()||DEF.mod;cfg.stt=$('#cStt').value;cfg.sttMod=$('#cSttMod').value.trim()||DEF.sttMod;cfg.auto=$('#cAuto').checked;cfg.grande=$('#cGrande').checked;editar=$('#cEditar').checked;cfg.tvoz=$('#cTVoz').value;cfg.tom=+$('#cTom').value;cfg.vel=+$('#cVel').value;if(cfg.gen!==$('#cGen').value){cfg.gen=$('#cGen').value;acertarGenero();desenharRecentes()}}
 $('#cfg').addEventListener('close',()=>{lerCfg();guardar();aplicar();desenharGrid()});
+$('#cTestar2').onclick=()=>{lerCfg();vozTeste('Olá! Esta é a minha voz. Estou contente por estares aqui.')};
 $('#cTestar').onclick=()=>{lerCfg();dizer('Olá! Esta é a minha voz.')};
 $('#cPreparar').onclick=async()=>{lerCfg();if(!temVoz())return $('#cPrepInfo').textContent='Primeiro põe a chave e o ID da voz.';
   let n=0,f=0;for(const x of frases){$('#cPrepInfo').textContent=`A preparar ${n+f+1} de ${frases.length}…`;try{await gerar(x.text);n++}catch(e){f++}}
