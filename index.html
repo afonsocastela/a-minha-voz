@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f3d3e">
+<meta name="mobile-web-app-capable" content="yes">
+<title>A minha voz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calma, terna, clara — uma ferramenta de cuidado, não um gadget
+   IDEA: um quadro de comunicação de papel, com cartões grandes que se tocam
+   PICTURE: o próprio quadro de frases e o grande botão de sussurro
+   COLOUR+TYPE: branco quente, tinta verde-petróleo, coral para "falar"; Atkinson Hyperlegible
+   LAYOUT: visor da última frase no topo, separadores grandes, cartões em grelha */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#0d1f20);--card:light-dark(#ffffff,#163234);--ink:light-dark(#0f3d3e,#e9f2f1);--soft:light-dark(#5b7172,#9fb6b5);--line:light-dark(#e3ddd2,#24484a);--acc:#e2553f;--acc-ink:#ffffff;--tab:light-dark(#e9f1ef,#1b3a3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:18px;min-height:56px;padding:12px 18px;background:var(--card);box-shadow:0 1px 0 var(--line),0 2px 8px rgb(0 0 0/.06)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.big{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.hide{display:none!important}
+html.s-g{font-size:20px}html.s-g body{font-size:21px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,14px) 6px;max-width:900px;margin:0 auto}
+header h1{font-size:22px;margin:0;flex:1}
+.chip{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--tab);color:var(--soft);white-space:nowrap}
+.chip.ok{background:#d8f0e4;color:#0b5a3a}
+#gear{min-height:48px;min-width:48px;padding:0;display:grid;place-items:center}
+#visor{max-width:900px;margin:8px auto 0;padding:0 max(4vw,14px)}
+#visor div{background:var(--ink);color:var(--bg);border-radius:22px;padding:18px 20px;min-height:96px;font-size:clamp(24px,6.5vw,38px);line-height:1.15;font-weight:700;display:flex;align-items:center;gap:12px}
+#visor span{flex:1;overflow-wrap:anywhere}
+#visor .muted{opacity:.55;font-weight:400;font-size:20px}
+#rep{background:transparent;color:inherit;box-shadow:none;border:2px solid currentColor;min-width:56px;padding:0}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:900px;margin:14px auto 0;padding:0 max(4vw,14px)}
+nav button{background:var(--tab);box-shadow:none;font-weight:700}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+main{max-width:900px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+</style>
+<header>
+  <h1>A minha voz</h1>
+  <span id="estado" class="chip">Voz de teste</span>
+  <button id="gear" aria-label="Definições"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<section id="visor" aria-live="polite"><div><span id="ultima" class="muted">Toca numa frase, sussurra ou escreve.</span><button id="rep" aria-label="Repetir" class="hide"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button></div></section>
+<nav role="tablist">
+  <button role="tab" data-t="frases" aria-selected="true">Frases</button>
+  <button role="tab" data-t="sussurro" aria-selected="false">Sussurrar</button>
+  <button role="tab" data-t="escrever" aria-selected="false">Escrever</button>
+</nav>
+
+<main>
+<style>
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.cats button{flex:none;min-height:48px;background:var(--tab);box-shadow:none;font-size:16px}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.grid button{min-height:96px;text-align:left;font-size:20px;font-weight:700;line-height:1.2;padding:14px 16px;border:2px solid transparent}
+.grid button.edit{border-color:var(--acc);border-style:dashed}
+.grid button.add{background:transparent;border:2px dashed var(--line);color:var(--soft);font-weight:400}
+.vazio{color:var(--soft);font-size:16px;padding:8px 2px}
+.rec h3{font-size:15px;color:var(--soft);margin:18px 0 0;font-weight:400}
+.rec .grid button{min-height:64px;font-size:17px;font-weight:400}
+@media(max-width:380px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="t-frases">
+  <div class="cats" id="cats"></div>
+  <p id="modoEd" class="vazio hide">Modo de edição: toca num cartão para o mudar ou apagar.</p>
+  <div class="grid" id="grid"></div>
+  <div class="rec" id="recentes"></div>
+</section>
+
+<style>
+#t-sussurro{text-align:center}
+#mic{width:min(72vw,260px);aspect-ratio:1;border-radius:50%;margin:18px auto 8px;display:grid;place-items:center;align-content:center;gap:8px;background:var(--acc);color:#fff;font-size:22px;font-weight:700;box-shadow:0 10px 30px rgb(226 85 63/.35)}
+#mic.on{animation:pulse 1.4s ease-in-out infinite;background:#b8321f}
+@keyframes pulse{50%{box-shadow:0 0 0 22px rgb(226 85 63/.18)}}
+#micInfo{color:var(--soft);font-size:17px;min-height:26px}
+.res{background:var(--card);border-radius:22px;padding:18px;margin-top:14px;text-align:left;box-shadow:0 1px 0 var(--line)}
+.res textarea{font-size:24px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.row button{flex:1 1 140px}
+textarea,input,select{width:100%;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:12px 14px;font-size:18px}
+textarea{min-height:120px;resize:vertical}
+</style>
+<section id="t-sussurro" class="hide">
+  <button id="mic" aria-label="Sussurrar"><svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2z"/></svg><span id="micTxt">Toca e sussurra</span></button>
+  <p id="micInfo">Toca uma vez para começar e outra vez para acabar.</p>
+  <div class="res hide" id="res">
+    <label for="resTxt" class="vazio">Percebi isto (podes corrigir):</label>
+    <textarea id="resTxt" rows="2"></textarea>
+    <div class="row">
+      <button class="big" id="resDizer">Dizer</button>
+      <button id="resGuardar">Guardar como frase</button>
+    </div>
+  </div>
+</section>
+
+<section id="t-escrever" class="hide">
+  <label for="txt" class="vazio">Escreve aqui. O teclado ajuda a completar as palavras.</label>
+  <textarea id="txt" rows="3" autocomplete="on" autocapitalize="sentences" spellcheck="true"></textarea>
+  <div class="row">
+    <button class="big" id="escDizer">Dizer</button>
+    <button id="escGuardar">Guardar como frase</button>
+    <button id="escLimpar">Limpar</button>
+  </div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:24px;padding:0;width:min(640px,94vw);max-height:92vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.dlg{padding:20px}
+.dlg h2{margin:0 0 4px;font-size:24px}
+.dlg h3{font-size:17px;margin:22px 0 6px}
+.dlg label{display:block;font-size:15px;color:var(--soft);margin:12px 0 4px}
+.dlg .nota{font-size:14px;color:var(--soft);margin:6px 0 0}
+.tog{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:17px}
+.tog input{width:28px;height:28px;flex:none}
+#msg{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:16px;max-width:92vw;z-index:9;transition:opacity .3s}
+</style>
+<dialog id="cfg"><form class="dlg" method="dialog" id="cfgForm">
+  <h2>Definições</h2>
+  <p class="nota">Para quem ajuda a configurar. A pessoa não precisa de mexer aqui.</p>
+
+  <h3>Voz (ElevenLabs)</h3>
+  <label for="cKey">Chave da API</label>
+  <input id="cKey" type="password" autocomplete="off" placeholder="sk_...">
+  <label for="cVoz">ID da voz clonada</label>
+  <input id="cVoz" autocomplete="off" placeholder="ex.: 21m00Tcm4TlvDq8ikWAM">
+  <label for="cMod">Modelo de voz</label>
+  <input id="cMod" autocomplete="off">
+  <p class="nota">Sem chave e ID, a app usa a voz de teste do telemóvel (robótica) — dá para experimentar tudo já.</p>
+  <div class="row"><button type="button" id="cTestar">Testar a voz</button><button type="button" id="cPreparar">Preparar frases sem internet</button></div>
+  <p class="nota" id="cPrepInfo"></p>
+
+  <h3>Sussurro</h3>
+  <label for="cStt">Como perceber o sussurro</label>
+  <select id="cStt"><option value="eleven">ElevenLabs (melhor com sussurros)</option><option value="browser">Reconhecimento do telemóvel (grátis)</option></select>
+  <label for="cSttMod">Modelo de transcrição ElevenLabs</label>
+  <input id="cSttMod" autocomplete="off">
+  <label class="tog"><input type="checkbox" id="cAuto"> Dizer logo em voz alta, sem confirmar</label>
+
+  <h3>Ecrã</h3>
+  <label class="tog"><input type="checkbox" id="cGrande"> Letra maior</label>
+  <label class="tog"><input type="checkbox" id="cEditar"> Modo de edição das frases</label>
+
+  <h3>Cópia de segurança das frases</h3>
+  <div class="row"><button type="button" id="cCopiar">Copiar frases</button><button type="button" id="cColar">Colar frases</button><button type="button" id="cRepor">Repor frases iniciais</button></div>
+  <textarea id="cJson" class="hide" rows="4" placeholder="Cola aqui as frases copiadas e toca outra vez em Colar frases"></textarea>
+
+  <div class="row"><button class="big" value="ok">Guardar e fechar</button></div>
+</form></dialog>
+
+<dialog id="edt"><form class="dlg" method="dialog" id="edtForm">
+  <h2 id="edtTit">Frase</h2>
+  <label for="eTxt">Texto</label>
+  <textarea id="eTxt" rows="2"></textarea>
+  <label for="eCat">Grupo</label>
+  <select id="eCat"></select>
+  <div class="row"><button class="big" value="ok">Guardar</button><button type="button" id="eApagar">Apagar</button><button value="x" formnovalidate>Cancelar</button></div>
+</form></dialog>
+
+<div id="msg" style="opacity:0" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const CATS=['Essencial','Como estou','Conversa','Pessoas'];
+const BASE=[
+ ['Essencial','Sim.'],['Essencial','Não.'],['Essencial','Espera um bocadinho, por favor.'],['Essencial','Obrigada.'],['Essencial','Não percebi. Podes repetir?'],['Essencial','Preciso de ajuda.'],['Essencial','Já te digo uma coisa, espera.'],['Essencial','Está tudo bem.'],
+ ['Como estou','Tenho dores.'],['Como estou','Estou cansada.'],['Como estou','Tenho sede.'],['Como estou','Tenho fome.'],['Como estou','Tenho frio.'],['Como estou','Tenho calor.'],['Como estou','Preciso de ir à casa de banho.'],['Como estou','Quero descansar um pouco.'],
+ ['Conversa','Olá!'],['Conversa','Como estás?'],['Conversa','Conta-me mais.'],['Conversa','Que bom!'],['Conversa','Estou contente por estares aqui.'],['Conversa','Gosto muito de ti.'],['Conversa','Ahah, que piada.'],['Conversa','Até logo, um beijinho.']
+];
+const DEF={key:'',voz:'',mod:'eleven_multilingual_v2',stt:'eleven',sttMod:'scribe_v1',auto:false,grande:false};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const novas=()=>BASE.map(([c,t])=>({id:uid(),cat:c,text:t}));
+let cfg=Object.assign({},DEF,ls.get('amv.cfg.v1',{}));
+let frases=ls.get('amv.frases.v1',null)||novas();
+let hist=ls.get('amv.hist.v1',[]);
+let cat='Essencial',editar=false,editId=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const temVoz=()=>!!(cfg.key&&cfg.voz);
+function msg(t){const m=$('#msg');m.textContent=t;m.style.opacity=1;clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.opacity=0,3200)}
+function guardar(){ls.set('amv.frases.v1',frases);ls.set('amv.cfg.v1',cfg);ls.set('amv.hist.v1',hist)}
+
+/* ---------- cache de áudio (IndexedDB) ---------- */
+let dbp=null;
+function db(){if(!dbp)dbp=new Promise((ok,ko)=>{try{const r=indexedDB.open('amv-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});return dbp}
+async function cGet(k){try{const d=await db();return await new Promise(ok=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function cPut(k,v){try{const d=await db();d.transaction('a','readwrite').objectStore('a').put(v,k)}catch(e){}}
+const chave=t=>cfg.voz+'|'+cfg.mod+'|'+t.trim();
+
+/* ---------- falar ---------- */
+let audio=null;
+async function gerar(text){
+  const k=chave(text);let b=await cGet(k);if(b)return b;
+  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(cfg.voz)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':cfg.key,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text,model_id:cfg.mod,voice_settings:{stability:.5,similarity_boost:.85}})});
+  if(!r.ok)throw new Error('voz '+r.status+' '+(await r.text()).slice(0,140));
+  b=await r.blob();await cPut(k,b);return b;
+}
+function vozTeste(text){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';const v=speechSynthesis.getVoices().find(v=>/pt[-_]PT/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){msg('Este telemóvel não tem voz de teste.')}
+}
+async function dizer(text){
+  text=(text||'').trim();if(!text)return;
+  mostrar(text);hist=[text,...hist.filter(h=>h!==text)].slice(0,8);guardar();desenharRecentes();
+  if(!temVoz()){vozTeste(text);return}
+  try{const b=await gerar(text);if(audio){audio.pause();URL.revokeObjectURL(audio.src)}audio=new Audio(URL.createObjectURL(b));await audio.play()}
+  catch(e){console.warn(e);msg(navigator.onLine?'Não consegui usar a voz própria. Uso a voz de teste.':'Sem internet: esta frase ainda não estava guardada.');vozTeste(text)}
+}
+function mostrar(t){const u=$('#ultima');u.textContent=t;u.classList.remove('muted');$('#rep').classList.remove('hide')}
+$('#rep').onclick=()=>dizer($('#ultima').textContent);
+
+/* ---------- frases ---------- */
+function desenharCats(){$('#cats').innerHTML=CATS.map(c=>`<button aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
+function desenharGrid(){
+  const l=frases.filter(f=>f.cat===cat);
+  let h=l.map(f=>`<button data-id="${esc(f.id)}" class="${editar?'edit':''}">${esc(f.text)}</button>`).join('');
+  h+=`<button class="add" id="add">+ Nova frase</button>`;
+  $('#grid').innerHTML=h;
+  if(!l.length&&cat==='Pessoas')$('#grid').insertAdjacentHTML('afterbegin','<p class="vazio" style="grid-column:1/-1">Junta aqui os nomes da família e as frases que ela lhes costuma dizer.</p>');
+}
+function desenharRecentes(){$('#recentes').innerHTML=hist.length?`<h3>Ditas há pouco</h3><div class="grid">${hist.map((t,i)=>`<button data-h="${i}">${esc(t)}</button>`).join('')}</div>`:''}
+$('#cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;desenharCats();desenharGrid()};
+$('#grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='add')return abrirEd(null);const f=frases.find(x=>x.id===b.dataset.id);if(!f)return;editar?abrirEd(f):dizer(f.text)};
+$('#recentes').onclick=e=>{const b=e.target.closest('[data-h]');if(b)dizer(hist[+b.dataset.h])};
+$('#eCat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+function abrirEd(f,texto){editId=f?f.id:null;$('#edtTit').textContent=f?'Mudar frase':'Nova frase';$('#eTxt').value=f?f.text:(texto||'');$('#eCat').value=f?f.cat:cat;$('#eApagar').classList.toggle('hide',!f);$('#edt').showModal()}
+$('#edt').addEventListener('close',()=>{if($('#edt').returnValue!=='ok')return;const t=$('#eTxt').value.trim();if(!t)return;
+  if(editId){const f=frases.find(x=>x.id===editId);f.text=t;f.cat=$('#eCat').value}else frases.push({id:uid(),cat:$('#eCat').value,text:t});
+  cat=$('#eCat').value;guardar();desenharCats();desenharGrid();msg('Frase guardada.')});
+$('#eApagar').onclick=()=>{if(!editId)return;if($('#eApagar').dataset.c!=='1'){$('#eApagar').dataset.c='1';$('#eApagar').textContent='Toca outra vez para apagar';return}
+  frases=frases.filter(x=>x.id!==editId);guardar();$('#eApagar').dataset.c='';$('#eApagar').textContent='Apagar';$('#edt').close('x');desenharGrid();msg('Frase apagada.')};
+
+/* ---------- separadores ---------- */
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['frases','sussurro','escrever'].forEach(t=>$('#t-'+t).classList.toggle('hide',t!==b.dataset.t))};
+
+/* ---------- sussurro ---------- */
+let rec=null,pedacos=[],stream=null,limite=null,relogio=null,reco=null;
+function micEstado(on,txt){$('#mic').classList.toggle('on',on);$('#micTxt').textContent=on?'A ouvir… toca para acabar':'Toca e sussurra';if(txt!==undefined)$('#micInfo').textContent=txt}
+async function transcrever(blob){
+  const fd=new FormData();fd.append('model_id',cfg.sttMod);fd.append('language_code','por');fd.append('file',blob,'sussurro.webm');
+  const r=await fetch('https://api.elevenlabs.io/v1/speech-to-text',{method:'POST',headers:{'xi-api-key':cfg.key},body:fd});
+  if(!r.ok)throw new Error('stt '+r.status+' '+(await r.text()).slice(0,140));
+  return ((await r.json()).text||'').trim();
+}
+function resultado(t){
+  if(!t){micEstado(false,'Não consegui perceber. Tenta outra vez, um pouco mais perto do telemóvel.');return}
+  micEstado(false,'');$('#resTxt').value=t;$('#res').classList.remove('hide');
+  if(cfg.auto)dizer(t);
+}
+function usarBrowser(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){msg('Este telemóvel não tem reconhecimento de voz. Usa a opção ElevenLabs.');return}
+  reco=new SR();reco.lang='pt-PT';reco.interimResults=false;reco.maxAlternatives=1;
+  reco.onresult=e=>{reco._t=e.results[0][0].transcript};
+  reco.onend=()=>{const t=reco._t||'';reco=null;resultado(t)};
+  reco.onerror=e=>{micEstado(false,'Erro no microfone: '+e.error)};
+  $('#res').classList.add('hide');micEstado(true,'');reco.start();
+}
+async function comecar(){
+  if(cfg.stt==='browser'||!cfg.key)return usarBrowser();
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true}})}
+  catch(e){micEstado(false,'Preciso de autorização para usar o microfone.');return}
+  pedacos=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&pedacos.push(e.data);
+  rec.onstop=async()=>{clearTimeout(limite);clearInterval(relogio);stream.getTracks().forEach(t=>t.stop());
+    const b=new Blob(pedacos,{type:rec.mimeType||'audio/webm'});rec=null;micEstado(false,'A perceber o que disseste…');
+    try{resultado(await transcrever(b))}catch(e){console.warn(e);micEstado(false,navigator.onLine?'Não consegui transcrever. Confirma a chave nas definições.':'Sem internet. Usa as frases.')}};
+  rec.start();$('#res').classList.add('hide');let s=0;micEstado(true,'0 s');relogio=setInterval(()=>$('#micInfo').textContent=(++s)+' s',1000);limite=setTimeout(()=>rec&&rec.stop(),30000);
+}
+$('#mic').onclick=()=>{if(rec)return rec.stop();if(reco)return reco.stop();comecar()};
+$('#resDizer').onclick=()=>dizer($('#resTxt').value);
+$('#resGuardar').onclick=()=>abrirEd(null,$('#resTxt').value.trim());
+
+/* ---------- escrever ---------- */
+$('#escDizer').onclick=()=>dizer($('#txt').value);
+$('#escGuardar').onclick=()=>abrirEd(null,$('#txt').value.trim());
+$('#escLimpar').onclick=()=>{$('#txt').value='';$('#txt').focus()};
+
+/* ---------- definições ---------- */
+function aplicar(){document.documentElement.classList.toggle('s-g',cfg.grande);const e=$('#estado');e.textContent=temVoz()?'Voz própria':'Voz de teste';e.classList.toggle('ok',temVoz());$('#modoEd').classList.toggle('hide',!editar)}
+$('#gear').onclick=()=>{$('#cKey').value=cfg.key;$('#cVoz').value=cfg.voz;$('#cMod').value=cfg.mod;$('#cStt').value=cfg.stt;$('#cSttMod').value=cfg.sttMod;$('#cAuto').checked=cfg.auto;$('#cGrande').checked=cfg.grande;$('#cEditar').checked=editar;$('#cJson').classList.add('hide');$('#cfg').showModal()};
+function lerCfg(){cfg.key=$('#cKey').value.trim();cfg.voz=$('#cVoz').value.trim();cfg.mod=$('#cMod').value.trim()||DEF.mod;cfg.stt=$('#cStt').value;cfg.sttMod=$('#cSttMod').value.trim()||DEF.sttMod;cfg.auto=$('#cAuto').checked;cfg.grande=$('#cGrande').checked;editar=$('#cEditar').checked}
+$('#cfg').addEventListener('close',()=>{lerCfg();guardar();aplicar();desenharGrid()});
+$('#cTestar').onclick=()=>{lerCfg();dizer('Olá! Esta é a minha voz.')};
+$('#cPreparar').onclick=async()=>{lerCfg();if(!temVoz())return $('#cPrepInfo').textContent='Primeiro põe a chave e o ID da voz.';
+  let n=0,f=0;for(const x of frases){$('#cPrepInfo').textContent=`A preparar ${n+f+1} de ${frases.length}…`;try{await gerar(x.text);n++}catch(e){f++}}
+  $('#cPrepInfo').textContent=`Prontas: ${n} frases funcionam sem internet.`+(f?` ${f} falharam — tenta outra vez.`:'')};
+$('#cCopiar').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(frases));msg('Frases copiadas. Cola num email ou nota para guardar.')}catch(e){const j=$('#cJson');j.classList.remove('hide');j.value=JSON.stringify(frases);j.select()}};
+$('#cColar').onclick=()=>{const j=$('#cJson');if(j.classList.contains('hide')||!j.value.trim()){j.classList.remove('hide');j.value='';j.focus();return}
+  try{const a=JSON.parse(j.value);if(!Array.isArray(a))throw 0;frases=a.filter(x=>x&&x.text).map(x=>({id:String(x.id||uid()),cat:CATS.includes(x.cat)?x.cat:'Essencial',text:String(x.text)}));guardar();desenharGrid();j.classList.add('hide');msg('Frases repostas.')}catch(e){msg('Esse texto não são frases válidas.')}};
+$('#cRepor').onclick=()=>{const b=$('#cRepor');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Toca outra vez para confirmar';return}
+  frases=novas();guardar();desenharGrid();b.dataset.c='';b.textContent='Repor frases iniciais';msg('Frases iniciais repostas.')};
+
+try{speechSynthesis.getVoices()}catch(e){}
+aplicar();desenharCats();desenharGrid();desenharRecentes();
+}
+</script>
+</body>
+</html>
