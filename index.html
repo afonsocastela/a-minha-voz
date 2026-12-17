@@ -226,14 +226,21 @@ async function gerar(text){
   b=await r.blob();await cPut(k,b);return b;
 }
 function vozTeste(text){
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.voiceURI===cfg.tvoz)||vs.find(v=>/pt[-_]PT/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang}u.pitch=+cfg.tom||1;u.rate=+cfg.vel||1;speechSynthesis.speak(u)}catch(e){msg('Este telemóvel não tem voz de teste.')}
+  try{const ss=speechSynthesis;const ocup=ss.speaking||ss.pending;ss.cancel();const u=new SpeechSynthesisUtterance(text);u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')msg('A voz do telemóvel falhou ('+e.error+'). Confirma o volume e a Saída de texto para voz.')};u.lang='pt-PT';const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.voiceURI===cfg.tvoz)||vs.find(v=>/pt[-_]PT/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang}u.pitch=+cfg.tom||1;u.rate=+cfg.vel||1;ss.resume();ocup?setTimeout(()=>ss.speak(u),150):ss.speak(u)}catch(e){msg('Este telemóvel não tem voz de teste.')}
 }
 async function dizer(text){
   text=(text||'').trim();if(!text)return;
   mostrar(text);hist=[text,...hist.filter(h=>h!==text)].slice(0,8);guardar();desenharRecentes();
   if(!temVoz()){vozTeste(text);return}
   try{const b=await gerar(text);if(audio){audio.pause();URL.revokeObjectURL(audio.src)}audio=new Audio(URL.createObjectURL(b));await audio.play()}
-  catch(e){console.warn(e);msg(navigator.onLine?'Não consegui usar a voz própria. Uso a voz de teste.':'Sem internet: esta frase ainda não estava guardada.');vozTeste(text)}
+  catch(e){console.warn(e);const s=String(e.message||e);let m='Não consegui usar a voz própria. Uso a voz de teste.';
+    if(!navigator.onLine)m='Sem internet: esta frase ainda não estava guardada.';
+    else if(/ 401/.test(s))m='A chave da ElevenLabs não é válida ou foi apagada.';
+    else if(/quota|credit|paid_plan|payment| 402/i.test(s))m='ElevenLabs: sem créditos, ou esta voz precisa de plano pago. Uso a voz de teste.';
+    else if(/ 429/.test(s))m='ElevenLabs ocupada. Tenta daqui a pouco.';
+    else if(/voice_not_found| 404/i.test(s))m='O ID da voz não existe na tua conta ElevenLabs.';
+    else if(/NotAllowed/i.test(s))m='O telemóvel bloqueou o som. Toca outra vez na frase.';
+    msg(m);vozTeste(text)}
 }
 function mostrar(t){const u=$('#ultima');u.textContent=t;u.classList.remove('muted');$('#rep').classList.remove('hide')}
 $('#rep').onclick=()=>dizer($('#ultima').textContent);
